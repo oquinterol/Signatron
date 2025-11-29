@@ -1,9 +1,10 @@
 use crate::config::{APP_ID, VERSION};
 use crate::window::FirmadorPdfWindow;
+use libadwaita as adw;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use gtk4::{gio, glib};
 use glib::WeakRef;
-use gtk::{gio, glib};
 use std::cell::RefCell;
 
 mod imp {
@@ -61,7 +62,7 @@ mod imp {
 
 glib::wrapper! {
     pub struct FirmadorPdfApplication(ObjectSubclass<imp::FirmadorPdfApplication>)
-        @extends gio::Application, gtk::Application, adw::Application,
+        @extends gio::Application, gtk4::Application, adw::Application,
         @implements gio::ActionGroup, gio::ActionMap;
 }
 
@@ -103,7 +104,7 @@ impl FirmadorPdfApplication {
             .version(VERSION)
             .website("https://github.com/oquinterol/FirmadorPDF")
             .issue_url("https://github.com/oquinterol/FirmadorPDF/issues")
-            .license_type(gtk::License::Gpl30)
+            .license_type(gtk4::License::Gpl30)
             .comments(&gettext("Sign PDF documents with image signatures"))
             .developers(vec!["oquinterol"])
             .copyright("© 2025 oquinterol")

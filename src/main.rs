@@ -4,12 +4,12 @@ mod window;
 
 use application::FirmadorPdfApplication;
 use config::APP_ID;
-use gtk::prelude::*;
-use gtk::{gio, glib};
+use gtk4::prelude::*;
+use gtk4::{gio, glib};
 
 fn main() -> glib::ExitCode {
     // Initialize GTK
-    gtk::init().expect("Failed to initialize GTK");
+    gtk4::init().expect("Failed to initialize GTK");
 
     // Initialize gettext
     gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");

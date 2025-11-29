@@ -1,4 +1,6 @@
+use libadwaita as adw;
 use adw::subclass::prelude::*;
+use gtk4 as gtk;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::RefCell;
@@ -85,17 +87,17 @@ impl FirmadorPdfWindow {
     }
 
     fn show_open_dialog(&self) {
-        let file_dialog = gtk::FileDialog::builder()
+        let file_dialog = gtk4::FileDialog::builder()
             .title(gettext("Open PDF"))
             .modal(true)
             .build();
 
         // Create PDF filter
-        let pdf_filter = gtk::FileFilter::new();
+        let pdf_filter = gtk4::FileFilter::new();
         pdf_filter.add_mime_type("application/pdf");
         pdf_filter.set_name(Some(&gettext("PDF Documents")));
 
-        let filters = gio::ListStore::new::<gtk::FileFilter>();
+        let filters = gio::ListStore::new::<gtk4::FileFilter>();
         filters.append(&pdf_filter);
         file_dialog.set_filters(Some(&filters));
 
