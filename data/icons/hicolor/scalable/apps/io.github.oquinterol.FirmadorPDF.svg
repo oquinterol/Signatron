@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Document background -->
+  <rect x="24" y="16" width="80" height="96" rx="4" fill="#e0e0e0" stroke="#757575" stroke-width="2"/>
+
+  <!-- PDF text lines -->
+  <line x1="34" y1="32" x2="74" y2="32" stroke="#424242" stroke-width="2"/>
+  <line x1="34" y1="42" x2="94" y2="42" stroke="#424242" stroke-width="2"/>
+  <line x1="34" y1="52" x2="84" y2="52" stroke="#424242" stroke-width="2"/>
+
+  <!-- Signature pen -->
+  <g transform="translate(60, 70) rotate(-45)">
+    <rect x="0" y="0" width="8" height="32" fill="#1976d2" rx="2"/>
+    <polygon points="0,32 8,32 4,40" fill="#0d47a1"/>
+  </g>
+
+  <!-- Signature line -->
+  <path d="M 40 90 Q 50 85 60 90 Q 70 95 80 90" stroke="#1976d2" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

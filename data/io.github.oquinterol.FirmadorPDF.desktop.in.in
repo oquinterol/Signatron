@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Signatron
+GenericName=PDF Signer
+Comment=Sign PDF documents with image signatures
+Exec=@BINDIR@/firmador-pdf %F
+Icon=io.github.oquinterol.FirmadorPDF
+Terminal=false
+Type=Application
+Categories=Office;Graphics;
+MimeType=application/pdf;
+Keywords=pdf;sign;signature;document;
+StartupNotify=true

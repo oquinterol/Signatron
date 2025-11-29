@@ -1,0 +1,29 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# GNOME/Meson
+/builddir/
+/build/
+/.flatpak-builder/
+*.gschema.valid
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Translation binaries
+*.mo
+
+# Temporary files
+*.tmp
+*.bak

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.oquinterol.FirmadorPDF</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Signatron</name>
+  <summary>Sign PDF documents with image signatures</summary>
+  <description>
+    <p>
+      Signatron is a simple and modern application for signing PDF documents
+      with image-based signatures. It allows you to:
+    </p>
+    <ul>
+      <li>Load PDF documents for signing</li>
+      <li>Add multiple signature images (PNG or JPG format)</li>
+      <li>Position signatures anywhere on the document using drag and drop</li>
+      <li>Save signed PDFs with embedded signatures</li>
+    </ul>
+    <p>
+      The application follows GNOME design guidelines and integrates seamlessly
+      with your desktop environment.
+    </p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Main window</caption>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/oquinterol/FirmadorPDF</url>
+  <url type="bugtracker">https://github.com/oquinterol/FirmadorPDF/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2025-01-29">
+      <description>
+        <p>Initial release</p>
+        <ul>
+          <li>Open and view PDF documents</li>
+          <li>Add image signatures</li>
+          <li>Drag and drop signature positioning</li>
+          <li>Save signed PDFs</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+  <developer_name>oquinterol</developer_name>
+  <update_contact>oquinterol_AT_github.com</update_contact>
+  <translation type="gettext">firmador-pdf</translation>
+  <launchable type="desktop-id">io.github.oquinterol.FirmadorPDF.desktop</launchable>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </recommends>
+</component>
