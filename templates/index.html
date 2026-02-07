@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signatron</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
     <style>
         /* Adwaita Color Palette */
@@ -22,6 +23,16 @@
             --danger-hover: #c01c28;
             --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
             --shadow-lg: 0 3px 6px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.12);
+            --logo-shadow: #c8e6c0;
+            --logo-doc: #ffffff;
+            --logo-stroke: #4a8c7b;
+            --logo-fold: #d4edda;
+            --logo-header: #8ecdb5;
+            --logo-line: #5a9e8f;
+            --logo-badge: #6db89e;
+            --logo-check: #ffffff;
+            --logo-pen: #8ecdb5;
+            --logo-grip: #6db89e;
         }
 
         [data-theme="dark"] {
@@ -33,6 +44,16 @@
             --text-secondary: #9a9a9a;
             --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.4);
             --shadow-lg: 0 3px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+            --logo-shadow: #c8e6c0;
+            --logo-doc: #ffffff;
+            --logo-stroke: #4a8c7b;
+            --logo-fold: #d4edda;
+            --logo-header: #8ecdb5;
+            --logo-line: #5a9e8f;
+            --logo-badge: #6db89e;
+            --logo-check: #ffffff;
+            --logo-pen: #8ecdb5;
+            --logo-grip: #6db89e;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -385,6 +406,27 @@
 <body>
     <aside class="sidebar">
         <div class="sidebar-header">
+            <svg width="32" height="32" viewBox="0 0 512 512" aria-label="Signatron">
+              <rect x="60" y="40" width="320" height="420" rx="24" ry="24" fill="var(--logo-shadow)"/>
+              <rect x="80" y="30" width="320" height="420" rx="20" ry="20" fill="var(--logo-doc)" stroke="var(--logo-stroke)" stroke-width="12"/>
+              <path d="M330 30 L400 30 L400 100 Z" fill="var(--logo-fold)" stroke="var(--logo-stroke)" stroke-width="8" stroke-linejoin="round"/>
+              <rect x="130" y="90" width="180" height="20" rx="6" fill="var(--logo-header)"/>
+              <rect x="120" y="140" width="240" height="12" rx="6" fill="var(--logo-line)"/>
+              <rect x="120" y="172" width="200" height="12" rx="6" fill="var(--logo-line)"/>
+              <rect x="120" y="204" width="220" height="12" rx="6" fill="var(--logo-line)"/>
+              <rect x="120" y="236" width="180" height="12" rx="6" fill="var(--logo-line)"/>
+              <rect x="120" y="268" width="210" height="12" rx="6" fill="var(--logo-line)"/>
+              <path d="M130 360 Q160 330 190 360 Q220 390 250 350 Q270 320 300 355 Q320 375 350 340" fill="none" stroke="var(--logo-stroke)" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="130" cy="400" r="35" fill="var(--logo-badge)" stroke="var(--logo-stroke)" stroke-width="6"/>
+              <path d="M112 400 L125 415 L152 385" fill="none" stroke="var(--logo-check)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(340, 280) rotate(35)">
+                <rect x="0" y="-80" width="22" height="100" rx="4" fill="var(--logo-pen)" stroke="var(--logo-stroke)" stroke-width="5"/>
+                <rect x="-2" y="-10" width="26" height="18" rx="3" fill="var(--logo-grip)" stroke="var(--logo-stroke)" stroke-width="4"/>
+                <polygon points="3,22 19,22 11,50" fill="var(--logo-stroke)"/>
+                <rect x="22" y="-70" width="5" height="50" rx="2" fill="var(--logo-stroke)"/>
+                <rect x="0" y="-90" width="22" height="14" rx="4" fill="var(--logo-stroke)"/>
+              </g>
+            </svg>
             <h1>Signatron</h1>
             <div class="theme-toggle" id="theme-toggle" title="Cambiar tema">
                 <span class="theme-toggle-icon sun">☀️</span>
