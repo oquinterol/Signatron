@@ -1,0 +1,11 @@
+services:
+  signatron:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - signatron-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  signatron-data:

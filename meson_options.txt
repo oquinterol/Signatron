@@ -1,1 +1,0 @@
-option('profile', type: 'combo', choices: ['development', 'release'], value: 'development', description: 'Build profile')

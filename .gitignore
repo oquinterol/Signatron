@@ -1,14 +1,16 @@
-# Rust
-/target/
-**/*.rs.bk
-*.pdb
-Cargo.lock
-
-# GNOME/Meson
-/builddir/
-/build/
-/.flatpak-builder/
-*.gschema.valid
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ENV/
+*.egg-info/
+dist/
+build/
 
 # IDE
 .vscode/
@@ -20,9 +22,6 @@ Cargo.lock
 # OS
 .DS_Store
 Thumbs.db
-
-# Translation binaries
-*.mo
 
 # Temporary files
 *.tmp

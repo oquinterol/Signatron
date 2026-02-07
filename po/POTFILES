@@ -1,6 +1,0 @@
-data/io.github.oquinterol.FirmadorPDF.desktop.in.in
-data/io.github.oquinterol.FirmadorPDF.appdata.xml.in
-resources/ui/window.ui
-src/main.rs
-src/application.rs
-src/window.rs

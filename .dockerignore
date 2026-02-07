@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Test files
+test.pdf
+firma.png
+*.png
+!static/*.png
+
+# Playwright/testing
+.playwright-mcp/
+signatron-*.png
+
+# Claude
+.claude/
+
+# Misc
+README.md
+LICENSE

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signatron</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+    <style>
+        /* Adwaita Color Palette */
+        :root {
+            --bg-color: #fafafa;
+            --surface-color: #ffffff;
+            --surface-alt: #f0f0f0;
+            --border-color: #dcdcdc;
+            --text-color: #1e1e1e;
+            --text-secondary: #5e5e5e;
+            --accent-color: #3584e4;
+            --accent-hover: #1c71d8;
+            --success-color: #2ec27e;
+            --success-hover: #26a269;
+            --danger-color: #e01b24;
+            --danger-hover: #c01c28;
+            --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+            --shadow-lg: 0 3px 6px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.12);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1e1e1e;
+            --surface-color: #2d2d2d;
+            --surface-alt: #383838;
+            --border-color: #454545;
+            --text-color: #ffffff;
+            --text-secondary: #9a9a9a;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.4);
+            --shadow-lg: 0 3px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Cantarell', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            flex-shrink: 0;
+            background: var(--surface-color);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            overflow-y: auto;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .sidebar h2 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--surface-alt);
+            border-radius: 12px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        [data-theme="dark"] .theme-toggle::after {
+            transform: translateX(20px);
+        }
+
+        .theme-toggle-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            transition: opacity 0.3s;
+        }
+
+        .theme-toggle .sun { left: 5px; opacity: 1; }
+        .theme-toggle .moon { right: 5px; opacity: 0.5; }
+        [data-theme="dark"] .theme-toggle .sun { opacity: 0.5; }
+        [data-theme="dark"] .theme-toggle .moon { opacity: 1; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+        .btn-success:hover { background: var(--success-hover); }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Checkbox */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 0;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-color);
+        }
+
+        /* Signature Library */
+        .signature-library {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .sig-item {
+            background: var(--surface-alt);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: grab;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .sig-item:hover {
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow);
+        }
+
+        .sig-item:active { cursor: grabbing; }
+
+        .sig-item img {
+            width: 48px;
+            height: 32px;
+            object-fit: contain;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sig-item .sig-name {
+            flex: 1;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sig-item .sig-delete {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .sig-item:hover .sig-delete { opacity: 1; }
+        .sig-item .sig-delete:hover { background: rgba(224, 27, 36, 0.1); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 24px 16px;
+            font-size: 13px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--surface-color);
+            padding: 12px 20px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .toolbar .pdf-name {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .toolbar .btn { width: auto; }
+        .toolbar .spacer { flex: 1; }
+
+        /* PDF Scroll Area */
+        #pdf-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg-color);
+            padding: 24px;
+            transition: background-color 0.3s;
+        }
+
+        #pdf-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .pdf-page-wrapper {
+            position: relative;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .pdf-page-wrapper canvas {
+            display: block;
+        }
+
+        /* Signatures on PDF */
+        .signature {
+            position: absolute;
+            cursor: grab;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .signature:hover {
+            border-color: var(--accent-color);
+        }
+
+        .signature.selected {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(46, 194, 126, 0.3);
+        }
+
+        .signature.dragging {
+            cursor: grabbing;
+            opacity: 0.9;
+        }
+
+        .signature img {
+            max-width: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .signature .resize-handle {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            cursor: se-resize;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .signature:hover .resize-handle,
+        .signature.selected .resize-handle { opacity: 1; }
+
+        .signature .delete-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            color: white;
+            font-size: 12px;
+            display: none;
+            cursor: pointer;
+            border: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .signature:hover .delete-btn,
+        .signature.selected .delete-btn { display: flex; }
+
+        /* Status Bar */
+        #status {
+            padding: 10px 20px;
+            background: var(--surface-color);
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>Signatron</h1>
+            <div class="theme-toggle" id="theme-toggle" title="Cambiar tema">
+                <span class="theme-toggle-icon sun">☀️</span>
+                <span class="theme-toggle-icon moon">🌙</span>
+            </div>
+        </div>
+
+        <label class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M4 1h5l4 4v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm5 1H4v12h8V5.5L9 2z"/>
+            </svg>
+            Abrir PDF
+            <input type="file" id="pdf-input" accept=".pdf">
+        </label>
+
+        <h2>Agregar Firma</h2>
+        <label class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" fill="none"/>
+            </svg>
+            Nueva Firma
+            <input type="file" id="sig-input" accept=".png,.jpg,.jpeg">
+        </label>
+
+        <label class="checkbox-label">
+            <input type="checkbox" id="save-sig-checkbox" checked>
+            Guardar en biblioteca
+        </label>
+
+        <h2>Biblioteca de Firmas</h2>
+        <div class="signature-library" id="sig-library">
+            <div class="empty-state">Sin firmas guardadas</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="toolbar">
+            <span class="pdf-name" id="pdf-name">Ningún PDF cargado</span>
+            <span class="spacer"></span>
+            <button class="btn btn-success" id="save-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2 2v12h12V4l-2-2H2zm2 0h6v4H4V2zm8 12H4V9h8v5z"/>
+                </svg>
+                Guardar PDF
+            </button>
+        </div>
+
+        <div id="pdf-scroll">
+            <div id="pdf-container">
+                <div class="empty-state">Abre un PDF para comenzar</div>
+            </div>
+        </div>
+
+        <div id="status">Listo</div>
+    </main>
+
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    </script>
+    <script src="/static/app.js" type="module"></script>
+</body>
+</html>
