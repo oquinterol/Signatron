@@ -26,3 +26,9 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Test files
+test.pdf
+
+# Playwright
+.playwright-mcp/
