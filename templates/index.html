@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signatron</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#3584e4">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
     <style>
         /* Adwaita Color Palette */
         :root {
@@ -267,6 +269,18 @@
             font-size: 13px;
         }
 
+        .empty-state-interactive {
+            cursor: pointer;
+            border: 2px dashed transparent;
+            border-radius: 12px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .empty-state-interactive:hover {
+            border-color: var(--border-color);
+            color: var(--accent-color);
+        }
+
         /* Main Content */
         .main-content {
             flex: 1;
@@ -304,6 +318,7 @@
             background: var(--bg-color);
             padding: 24px;
             transition: background-color 0.3s;
+            position: relative;
         }
 
         #pdf-container {
@@ -332,6 +347,7 @@
             border: 2px solid transparent;
             border-radius: 4px;
             transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-user-select: none;
             user-select: none;
         }
 
@@ -391,6 +407,40 @@
 
         .signature:hover .delete-btn,
         .signature.selected .delete-btn { display: flex; }
+
+        /* Drop Overlay */
+        .drop-overlay {
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(53, 132, 228, 0.12);
+            border: 3px dashed var(--accent-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .drop-overlay.visible {
+            opacity: 1;
+        }
+
+        .drop-overlay-content {
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+        .drop-overlay-content svg {
+            margin-bottom: 8px;
+        }
+
+        .drop-overlay-content p {
+            font-size: 16px;
+            font-weight: 600;
+        }
 
         /* Status Bar */
         #status {
@@ -476,7 +526,15 @@
 
         <div id="pdf-scroll">
             <div id="pdf-container">
-                <div class="empty-state">Abre un PDF para comenzar</div>
+                <div class="empty-state empty-state-interactive" id="pdf-empty-state">Abre un PDF o arrástralo aquí para comenzar</div>
+            </div>
+            <div class="drop-overlay" id="drop-overlay">
+                <div class="drop-overlay-content">
+                    <svg width="48" height="48" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4 1h5l4 4v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm5 1H4v12h8V5.5L9 2z"/>
+                    </svg>
+                    <p>Soltar PDF aquí</p>
+                </div>
             </div>
         </div>
 
@@ -495,6 +553,11 @@
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
         });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js');
+        }
     </script>
     <script src="/static/app.js" type="module"></script>
 </body>

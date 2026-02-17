@@ -12,6 +12,11 @@ let selectedSignature = null;
 
 const container = document.getElementById('pdf-container');
 const pdfScroll = document.getElementById('pdf-scroll');
+
+// Prevent browser from opening dropped files (WebKit requires dragenter too)
+document.addEventListener('dragenter', (e) => e.preventDefault());
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => e.preventDefault());
 const status = document.getElementById('status');
 const saveBtn = document.getElementById('save-btn');
 const pdfNameEl = document.getElementById('pdf-name');
@@ -29,36 +34,131 @@ window.addEventListener('resize', () => {
     }, 250);
 });
 
-document.getElementById('pdf-input').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
+async function loadPdf(file) {
     pdfName = file.name;
     status.textContent = 'Cargando PDF...';
 
     const formData = new FormData();
     formData.append('pdf', file);
 
+    const res = await fetch('/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    pdfId = data.id;
+    pagesInfo = data.pages;
+
+    const pdfUrl = `/pdf/${pdfId}`;
+    pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+
+    pdfNameEl.textContent = pdfName;
+    saveBtn.disabled = false;
+
+    await renderAllPages();
+    status.textContent = `PDF cargado: ${pdfDoc.numPages} página(s)`;
+}
+
+document.getElementById('pdf-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
     try {
-        const res = await fetch('/upload', { method: 'POST', body: formData });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        pdfId = data.id;
-        pagesInfo = data.pages;
-
-        const pdfUrl = `/pdf/${pdfId}`;
-        pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
-
-        pdfNameEl.textContent = pdfName;
-        saveBtn.disabled = false;
-
-        await renderAllPages();
-        status.textContent = `PDF cargado: ${pdfDoc.numPages} página(s)`;
+        await loadPdf(file);
     } catch (err) {
         status.textContent = 'Error: ' + err.message;
     }
     e.target.value = '';
+});
+
+// Empty state click -> open file picker (fallback for broken D&D)
+const pdfEmptyState = document.getElementById('pdf-empty-state');
+if (pdfEmptyState) {
+    pdfEmptyState.addEventListener('click', () => {
+        document.getElementById('pdf-input').click();
+    });
+}
+
+// Drag & drop PDF from external window
+const dropOverlay = document.getElementById('drop-overlay');
+let dragCounter = 0;
+
+function hasFileDrag(e) {
+    const types = e.dataTransfer.types;
+    const has = (t) => types.contains ? types.contains(t) : types.includes(t);
+
+    // Standard: Chrome/Firefox
+    if (has('Files')) return true;
+
+    // GTK file managers may use text/uri-list instead of Files.
+    // Internal signature drags use text/plain (line 254), so exclude those.
+    if (has('text/uri-list') && !has('text/plain')) return true;
+
+    // Flatpak portal types
+    for (const t of types) {
+        if (t.startsWith('application/vnd.portal.')) return true;
+    }
+
+    // WebKitGTK may empty types for security; accept optimistically —
+    // the drop handler validates the actual file.
+    if (types.length === 0 && e.dataTransfer) return true;
+
+    return false;
+}
+
+pdfScroll.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    if (!hasFileDrag(e)) return;
+    dragCounter++;
+    dropOverlay.classList.add('visible');
+});
+
+pdfScroll.addEventListener('dragleave', (e) => {
+    if (!hasFileDrag(e)) return;
+    dragCounter--;
+    if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropOverlay.classList.remove('visible');
+    }
+});
+
+pdfScroll.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (!hasFileDrag(e)) return;
+    e.dataTransfer.dropEffect = 'copy';
+});
+
+pdfScroll.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dragCounter = 0;
+    dropOverlay.classList.remove('visible');
+
+    let file = e.dataTransfer.files[0];
+
+    // Fallback: try dataTransfer.items (WebKitGTK post-CVE-2025-13947)
+    if (!file && e.dataTransfer.items) {
+        for (const item of e.dataTransfer.items) {
+            if (item.kind === 'file') {
+                file = item.getAsFile();
+                if (file) break;
+            }
+        }
+    }
+
+    if (!file) {
+        status.textContent = 'No se pudo leer el archivo. Usa el botón "Abrir PDF".';
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+        status.textContent = 'Solo se aceptan archivos PDF';
+        return;
+    }
+
+    try {
+        await loadPdf(file);
+    } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+    }
 });
 
 async function renderAllPages() {
@@ -95,7 +195,11 @@ async function renderAllPages() {
         container.appendChild(wrapper);
         pageWrappers.push(wrapper);
 
-        // Allow dropping signatures from library
+        // Allow dropping signatures from library (dragenter preventDefault needed for WebKit)
+        wrapper.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+        });
+
         wrapper.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'copy';
