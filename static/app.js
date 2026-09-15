@@ -3,7 +3,7 @@ import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
 
 let pdfDoc = null;
-let pdfId = null;
+let pdfBytes = null;
 let pdfName = '';
 let pagesInfo = [];
 let pageWrappers = [];
@@ -45,11 +45,13 @@ async function loadPdf(file) {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
 
-    pdfId = data.id;
     pagesInfo = data.pages;
 
-    const pdfUrl = `/pdf/${pdfId}`;
-    pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+    // The PDF stays in the browser: the server only measures its pages and
+    // gets it again when saving, without storing it.
+    pdfBytes = new Uint8Array(await file.arrayBuffer());
+    // pdf.js takes over the buffer it receives, so it gets a copy.
+    pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice() }).promise;
 
     pdfNameEl.textContent = pdfName;
     saveBtn.disabled = false;
@@ -486,7 +488,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 saveBtn.addEventListener('click', async () => {
-    if (!pdfId || placedSignatures.length === 0) {
+    if (!pdfBytes || placedSignatures.length === 0) {
         status.textContent = 'No hay firmas para guardar';
         return;
     }
@@ -515,11 +517,11 @@ saveBtn.addEventListener('click', async () => {
     });
 
     try {
-        const res = await fetch('/save', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pdf_id: pdfId, signatures: sigData })
-        });
+        const formData = new FormData();
+        formData.append('pdf', new Blob([pdfBytes], { type: 'application/pdf' }), pdfName);
+        formData.append('signatures', JSON.stringify(sigData));
+
+        const res = await fetch('/save', { method: 'POST', body: formData });
 
         if (!res.ok) throw new Error('Error al guardar');
 

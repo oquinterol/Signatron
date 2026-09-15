@@ -13,6 +13,9 @@ A simple web application to sign PDF documents with image-based signatures.
 - Resize signatures while maintaining aspect ratio
 - Multi-page PDF support
 - Download signed PDFs
+- PDFs are never stored on the server: they stay in the browser and are only
+  processed in memory when saving
+- Signatures not saved to the library are deleted after 24 hours
 
 ## Quick Start
 

@@ -1,25 +1,37 @@
 import os
 import json
+import time
 import uuid
 from io import BytesIO
-from flask import Flask, render_template, request, send_file, jsonify
+from flask import Flask, Request, render_template, request, send_file, jsonify
 
 from pypdf import PdfReader, PdfWriter, Transformation
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
 from PIL import Image
 
+
+class MemoryRequest(Request):
+    # Keep uploaded files in memory instead of Werkzeug's temporary files, so
+    # PDFs never touch the disk.
+    def _get_file_stream(self, total_content_length, content_type,
+                         filename=None, content_length=None):
+        return BytesIO()
+
+
 app = Flask(__name__)
+app.request_class = MemoryRequest
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB max
 
-# Use persistent data directory
+# Persistent data directory: only the signature library. PDFs are never
+# stored: the browser keeps them and sends them again when saving.
 DATA_DIR = os.environ.get('SIGNATRON_DATA', '/app/data')
-UPLOAD_DIR = os.path.join(DATA_DIR, 'uploads')
 SIGNATURES_DIR = os.path.join(DATA_DIR, 'signatures')
 SIGNATURES_FILE = os.path.join(DATA_DIR, 'signatures.json')
+# Signatures not saved to the library are only needed while signing.
+TEMP_SIGNATURE_MAX_AGE = 24 * 60 * 60  # seconds
 
 # Create directories if they don't exist
-os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(SIGNATURES_DIR, exist_ok=True)
 
 
@@ -35,11 +47,24 @@ def save_signatures_list(sigs):
         json.dump(sigs, f)
 
 
+def purge_temp_signatures():
+    library = {sig['id'] + sig['ext'] for sig in load_saved_signatures()}
+    limit = time.time() - TEMP_SIGNATURE_MAX_AGE
+    for name in os.listdir(SIGNATURES_DIR):
+        path = os.path.join(SIGNATURES_DIR, name)
+        try:
+            if name not in library and os.path.getmtime(path) < limit:
+                os.remove(path)
+        except FileNotFoundError:
+            pass  # removed by another worker
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
 
 
+# Returns the page sizes of the PDF; the file itself is not kept.
 @app.route('/upload', methods=['POST'])
 def upload_pdf():
     if 'pdf' not in request.files:
@@ -49,11 +74,7 @@ def upload_pdf():
     if pdf_file.filename == '':
         return jsonify({'error': 'No file selected'}), 400
 
-    pdf_id = str(uuid.uuid4())
-    pdf_path = os.path.join(UPLOAD_DIR, f'{pdf_id}.pdf')
-    pdf_file.save(pdf_path)
-
-    reader = PdfReader(pdf_path)
+    reader = PdfReader(BytesIO(pdf_file.read()))
     pages_info = []
     for i, page in enumerate(reader.pages):
         pages_info.append({
@@ -62,18 +83,7 @@ def upload_pdf():
             'height': float(page.mediabox.height)
         })
 
-    return jsonify({
-        'id': pdf_id,
-        'pages': pages_info
-    })
-
-
-@app.route('/pdf/<pdf_id>')
-def get_pdf(pdf_id):
-    pdf_path = os.path.join(UPLOAD_DIR, f'{pdf_id}.pdf')
-    if not os.path.exists(pdf_path):
-        return jsonify({'error': 'PDF not found'}), 404
-    return send_file(pdf_path, mimetype='application/pdf')
+    return jsonify({'pages': pages_info})
 
 
 @app.route('/signatures', methods=['GET'])
@@ -94,6 +104,8 @@ def upload_signature():
     ext = os.path.splitext(sig_file.filename)[1].lower()
     if ext not in ['.png', '.jpg', '.jpeg']:
         return jsonify({'error': 'Only PNG/JPG allowed'}), 400
+
+    purge_temp_signatures()
 
     sig_path = os.path.join(SIGNATURES_DIR, f'{sig_id}{ext}')
     sig_file.save(sig_path)
@@ -148,18 +160,17 @@ def handle_signature(sig_id):
 
 @app.route('/save', methods=['POST'])
 def save_pdf():
-    data = request.json
-    pdf_id = data.get('pdf_id')
-    signatures = data.get('signatures', [])
+    # The browser sends the PDF again with the signatures: nothing is kept.
+    pdf_file = request.files.get('pdf')
+    if pdf_file is None:
+        return jsonify({'error': 'No PDF file'}), 400
 
-    if not pdf_id:
-        return jsonify({'error': 'No PDF ID'}), 400
+    try:
+        signatures = json.loads(request.form.get('signatures', '[]'))
+    except ValueError:
+        return jsonify({'error': 'Invalid signatures'}), 400
 
-    pdf_path = os.path.join(UPLOAD_DIR, f'{pdf_id}.pdf')
-    if not os.path.exists(pdf_path):
-        return jsonify({'error': 'PDF not found'}), 404
-
-    reader = PdfReader(pdf_path)
+    reader = PdfReader(BytesIO(pdf_file.read()))
     writer = PdfWriter()
 
     for page_num, page in enumerate(reader.pages):

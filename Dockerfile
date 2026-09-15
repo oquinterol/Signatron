@@ -14,7 +14,7 @@ RUN apt-get update && \
 
 COPY . .
 
-RUN mkdir -p /app/data/uploads /app/data/signatures && \
+RUN mkdir -p /app/data/signatures && \
     cp nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 5000
